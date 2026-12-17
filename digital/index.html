@@ -28,6 +28,20 @@ article p{margin:10px 0 0}article b{color:var(--coral);margin-right:12px}
 .brief{background:#e4eeeb}.brief .act{background:var(--navy);color:white}
 footer{font-size:.9rem}footer button.analytics-settings{color:white}
 @media(max-width:700px){.lead,.grid{grid-template-columns:1fr}.lead svg{display:none}header{font-size:.88rem}}
+
+#contact{scroll-margin-top:100px}
+.enquiry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:780px;background:white;border:1px solid #b4cbc6;border-radius:12px;padding:clamp(16px,3vw,34px);margin-block:24px}
+.enquiry label{font-weight:700;display:block}
+.enquiry :is(input,textarea,select){box-sizing:border-box;display:block;width:100%;min-width:0;border:1px solid #778d98;padding:12px;border-radius:5px;color:#142e44;background:white;font:400 1rem/1.45 system-ui;margin-top:5px}
+.enquiry textarea{resize:vertical}
+.enquiry button{border:0;cursor:pointer;justify-self:start;font:700 1rem/1.5 system-ui}
+.enquiry button:disabled{opacity:.6}
+.enquiry .wide{grid-column:1/-1}
+.brief .enquiry p{font-size:.96rem;margin:0;max-width:none}
+.enquiry [role=status]:empty{display:none}
+.enquiry :focus-visible{outline:3px solid #14736b;outline-offset:3px}
+.enquiry .trap{position:absolute;left:-9999px}
+@media(max-width:640px){.enquiry{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><a href="https://local.moderngb.net/"><strong>ModernGB <b>Local</b></strong></a><a href="#contact">Discuss your business</a></header>
 <main><section class="lead"><div><small>Digital services · Northamptonshire</small>
@@ -43,7 +57,35 @@ footer{font-size:.9rem}footer button.analytics-settings{color:white}
 </div></section>
 <section class="brief" id="contact"><h2>Start with your current website</h2>
 <p>Send Andrew your website address, the areas you serve and one thing you’d like customers to find easier. If you’re starting from scratch, tell us about your business instead.</p>
-<p>Use our Wollaston Village contact form and mention <strong>ModernGB Local digital services</strong>. Please leave out customer details, passwords and confidential information.</p>
-<a class="act" href="https://wollastonvillage.org.uk/contact">Open the enquiry form ↗</a>
+<p>Email <a href="mailto:digital@moderngb.net">digital@moderngb.net</a> or use the form below.</p>
+<form id="enquiry" class="enquiry" method="post" action="https://digital.moderngb.net/enquiry">
+<label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+<label>Reply email<input name="email" required type="email" maxlength="180" autocomplete="email"></label>
+<label>Business name (optional)<input name="company" maxlength="100" autocomplete="organization"></label>
+<label>How can we help?<select name="service"><option>General enquiry</option><option>Website design and care</option><option>Local search and Google Maps</option><option>Social media</option><option>Monthly reporting</option></select></label>
+<label class="wide">Your message<textarea name="message" rows="5" required maxlength="1000" aria-describedby="notice"></textarea></label>
+<label class="trap" aria-hidden="true">Leave this empty<input name="fax" tabindex="-1" autocomplete="off"></label>
+<p class="wide" id="notice">Please leave out customer details, passwords and confidential information. We use your details to answer your enquiry. <a href="https://moderngb.net/privacy.html">Privacy notice</a></p>
+
+<button class="act wide" type="submit" disabled>Send enquiry</button>
+<p class="wide" role="status"></p><noscript>Please use the email address above.</noscript>
+</form>
+<script>
+const enquiry=document.getElementById('enquiry'),submitEnquiry=enquiry.querySelector('button'),result=enquiry.querySelector('[role=status]');
+submitEnquiry.disabled=false;
+enquiry.addEventListener('submit',async event=>{
+event.preventDefault();
+const fields=new FormData(enquiry);
+if(!fields.get('name').trim()||!fields.get('message').trim()){result.textContent='Please enter your name and message.';return}
+submitEnquiry.disabled=true;
+result.textContent='Sending your enquiry…';
+try{
+const response=await fetch(enquiry.action,{method:'POST',body:new URLSearchParams(fields),credentials:'omit',referrerPolicy:'strict-origin'});
+if(!response.ok||!(await response.json()).accepted)throw Error();
+enquiry.reset();result.textContent='Thank you. Your enquiry has been sent to ModernGB Local.';
+}catch{result.textContent='We could not confirm delivery. Your message is still here. Please email digital@moderngb.net directly.'}
+finally{submitEnquiry.disabled=false;}
+});
+</script>
 <p>Explore our community projects in <a href="https://wollastonvillage.org.uk/">Wollaston</a> and <a href="https://bozeatvillage.org.uk/">Bozeat</a>. Community directory listings are independent of our paid services.</p></section></main>
 <footer><a href="/">Modern GB</a><a href="https://local.moderngb.net/">Village network</a><a href="/privacy.html">Privacy</a><button type="button" class="analytics-settings" data-analytics-settings>Analytics choices</button></footer></body></html>
